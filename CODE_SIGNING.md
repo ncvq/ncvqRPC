@@ -6,6 +6,12 @@ The Windows installers for ncvqRPC v0.2.0 and v0.3.0 are unsigned. The project h
 
 [**@ncvq**](https://github.com/ncvq) maintains the repository, reviews contributions and approves releases. For signing, the maintainer serves as committer, reviewer and signing approver. Anyone with repository write access or signing access must use multi-factor authentication. Outside contributions require maintainer review before merging.
 
+## Tauri update signatures
+
+Starting with v0.4.0, in-app updates use a project signing key. The release workflow signs the final EXE, MSI, AppImage and DEB with their release version. The desktop app verifies the signature and signed version against its embedded public key before installation. These signatures are separate from Windows Authenticode and do not establish a Windows publisher identity.
+
+Only the release job on `main` uses the private key in the `updater-release` GitHub environment. The maintainer reviews the draft before publication. See the [release instructions](docs/CONTRIBUTING.md#stable-updates).
+
 ## Windows release process
 
 1. Review the release commit, including build scripts, dependencies and workflow changes. Use the [Desktop workflow](.github/workflows/desktop.yml) on GitHub-hosted runners to build and test the Windows packages.

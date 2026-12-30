@@ -4,6 +4,14 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      release:
+        description: Sign packages and create a stable release draft
+        type: boolean
+        default: false
+      notes:
+        description: Short changelog for the updater
+        type: string
 
 permissions:
   contents: read
@@ -54,3 +62,47 @@ jobs:
             src-tauri/target/release/bundle/msi/*.msi
             src-tauri/target/release/bundle/deb/*.deb
             src-tauri/target/release/bundle/appimage/*.AppImage
+
+  release:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.release && github.ref == 'refs/heads/main' && github.repository == 'ncvq/ncvqRPC'
+    runs-on: ubuntu-24.04
+    environment: updater-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: ncvqRPC-*-x64
+          merge-multiple: true
+          path: packages
+      - name: Sign packages and generate latest.json
+        run: node scripts/sign-release.mjs
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+          RELEASE_NOTES: ${{ inputs.notes }}
+      - name: Install verification dependencies
+        run: |
+          sudo apt-get -o Acquire::Languages=none update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
+      - name: Verify signed packages with the embedded public key
+        run: cargo test --manifest-path src-tauri/Cargo.toml --locked verify_release -- --ignored
+        env:
+          UPDATE_DIR: ${{ github.workspace }}/release
+      - name: Create draft for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_NOTES: ${{ inputs.notes }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          (cd release && sha256sum * > SHA256SUMS)
+          printf '%s\n\n%s\n' "$RELEASE_NOTES" '[Code signing policy](https://github.com/ncvq/ncvqRPC/blob/main/CODE_SIGNING.md) · [Privacy policy](https://github.com/ncvq/ncvqRPC/blob/main/PRIVACY.md)' > notes.md
+          gh release create "v$version" --draft --target "$GITHUB_SHA" --title "ncvqRPC $version" --notes-file notes.md release/*

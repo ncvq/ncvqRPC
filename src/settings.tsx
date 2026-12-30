@@ -1,4 +1,5 @@
 import { useState, useEffect, type ReactNode } from "react";
+import { version } from "../package.json";
 import { isTauri, invoke } from "@tauri-apps/api/core";
 import { Face, Modal, link } from "./ui";
 import { validId, validate, initial, clock } from "./presets";
@@ -18,6 +19,9 @@ export const defaults = {
   rail: false,
   hidden: false,
   preview: "dark",
+  checkUpdates: true,
+  downloadUpdates: true,
+  installOnExit: true,
   auto: false,
   detect: false,
   extraApps: "",
@@ -78,6 +82,7 @@ export function settings(input: unknown) {
   return out;
 }
 type Props = {
+  updates: ReactNode;
   prefs: Prefs;
   set: (v: Partial<Prefs>) => void;
   close: () => void;
@@ -315,6 +320,23 @@ export function Settings(p: Props) {
         Watching and Competing use local RPC. Use public HTTPS images or keys
         registered to this application.
       </small>
+      {isTauri() && (
+        <>
+          <h3>Updates · v{version}</h3>
+          {check("checkUpdates", "Automatically check for updates")}
+          {s.checkUpdates &&
+            check("downloadUpdates", "Download updates automatically")}
+          {s.checkUpdates &&
+            s.downloadUpdates &&
+            check("installOnExit", "Install updates on exit")}
+          <small>
+            Checks GitHub at startup and every six hours. Closing to the tray
+            keeps ncvqRPC running. Updating now restarts the app. Debian
+            packages may require administrator approval.
+          </small>
+          {p.updates}
+        </>
+      )}
       <h3>Data</h3>
       {row(
         "Presets",
@@ -354,12 +376,9 @@ export function Settings(p: Props) {
       <h3>About</h3>
       <div className="row">
         <Face />
-        ncvqRPC · v0.3.0
+        ncvqRPC · v{version}
       </div>
-      <small>
-        Built with Tauri and React. Updates are installed manually from a new
-        build.
-      </small>
+      <small>Built with Tauri and React.</small>
       <button onClick={p.guide}>Getting started</button>
       <button onClick={() => link("https://github.com/ncvq/ncvqRPC")}>
         GitHub repository

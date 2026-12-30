@@ -19,9 +19,19 @@ Open Discord desktop, edit a sample activity and select **Apply presence**. Clos
 
 The default build includes a shared public application ID. You can use it without registering a Discord application.
 
+## Updates
+
+Version 0.3.0 and earlier require one manual upgrade to an updater-enabled release. Starting with 0.4.0, **Settings → Updates** checks GitHub for newer stable versions at startup and every six hours. Use **Check for updates** at any time or open **Changelog** for release notes.
+
+By default, ncvqRPC downloads and verifies an available update in the background. Choose **Update now** to install and restart. **Later** dismisses the notice for that version during this session. A verified update installs on actual exit if **Install updates on exit** is enabled. Closing to the tray keeps the app running. Choose **Quit** to exit without relaunching.
+
+Windows setup, MSI, Linux AppImage and DEB installations keep their package type. An AppImage must be writable and a DEB update can prompt for administrator approval. The Arch tarball and unbundled builds link to the release page for manual installation.
+
+Turn off automatic downloads to receive notices only, or disable automatic checks to use manual updates. Pending downloads are held in memory until exit. A failed or interrupted download can be retried. Save important edits before restarting. The usual draft recovery and session preferences still apply.
+
 ## Code signing policy
 
-The v0.3.0 Windows installers are unsigned. See the [Code signing policy](CODE_SIGNING.md) for release checks, signing responsibilities and how to compare your download with `SHA256SUMS`.
+Windows installers currently lack an Authenticode publisher signature. Tauri verifies a separate update signature for in-app installation. See the [Code signing policy](CODE_SIGNING.md) for release checks, signing responsibilities and how to compare your download with `SHA256SUMS`.
 
 ## Workflow
 

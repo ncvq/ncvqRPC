@@ -1,6 +1,6 @@
 [package]
 name = "ncvqrpc"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
 license = "MIT"
 
@@ -14,6 +14,7 @@ serde_json = "1"
 url = "2"
 tokio = { version = "1", features = ["net", "io-util", "time", "sync", "macros", "rt"] }
 sysinfo = { version = "0.37.2", default-features = false, features = ["system"] }
+tauri-plugin-updater = { version = "2.14.1", default-features = false, features = ["rustls-tls"] }
 
 [target.'cfg(windows)'.dependencies]
 winreg = "0.56"
@@ -25,3 +26,6 @@ gtk = "0.19"
 
 [profile.dev]
 debug = 0
+
+[dev-dependencies]
+tauri = { version = "2", features = ["test"] }

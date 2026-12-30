@@ -29,6 +29,7 @@ import {
 } from "./editor";
 import { ImageEditor, Library, loadImage } from "./assets";
 import { Settings, settings, type Prefs } from "./settings";
+import { useUpdates } from "./updates";
 import { starters } from "./starter";
 import "./style.css";
 
@@ -121,6 +122,15 @@ function App() {
   const current = presets.find((x) => x.title === selected);
   const saved = normalize(current?.draft ?? blank, s.appId);
   const dirty = json(saved) !== json(d);
+  const updates = useUpdates(
+    s,
+    () =>
+      !dirty ||
+      (s.restore && s.autosave && saveData("draft", { selected, data: d })) ||
+      confirm(
+        "Restart and discard unsaved changes? Cancel to save a preset first.",
+      ),
+  );
   const previewDirty = !active || json(published) !== json(d);
   const dark = s.theme === "Dark" || (s.theme === "System" && darkSystem);
   const library = page === "Asset library";
@@ -1332,6 +1342,7 @@ function App() {
       )}
       {dialog === "Settings" && (
         <Settings
+          updates={updates.settings}
           prefs={s}
           set={prefs}
           close={close}
@@ -1505,6 +1516,7 @@ function App() {
             ))}
         </Modal>
       )}
+      {!toast && !dialog && s.notifications && updates.notice}
       {toast && (
         <div role="status" className="toast">
           <Face mood={toast.error ? "error" : "happy"} />

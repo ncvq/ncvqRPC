@@ -18,6 +18,12 @@ Automatic presence is off by default. When enabled, the app checks running proce
 
 The process list stays on your device. The selected activity, elapsed time or track information, available artwork references and configured global buttons may be shared through Discord while the editor is in the tray. Disable automatic presence in Settings and use **Stop** to clear an active presence. Choose **Quit** from the tray to exit.
 
+## Software updates
+
+Beginning with version 0.4.0, automatic checks request the latest stable release manifest from GitHub at startup and every six hours. Automatic downloads fetch the matching installer when an update is available. GitHub and its download hosts receive standard request information such as your IP address and the requested file. The updater sends no presets, Discord activity or process list. See the [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+Use **Settings → Updates** to turn off automatic checks or downloads. A manual check still contacts GitHub.
+
 ## External services
 
 Loading a preview, including a restored or imported draft, can request an HTTPS image before you apply a presence. The host can receive your IP address and the requested URL. Discord may also fetch published images. Opening a link uses your browser and contacts the destination. Use trusted presets and avoid private information in text, links and image URLs.

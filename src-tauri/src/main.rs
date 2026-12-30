@@ -3,6 +3,7 @@ mod activity;
 mod detect;
 mod export;
 mod rpc;
+mod updates;
 use std::{
     sync::Mutex,
     time::{SystemTime, UNIX_EPOCH},
@@ -202,6 +203,8 @@ fn clear_cache(window: tauri::WebviewWindow) -> Result<(), String> {
 }
 fn main() {
     tauri::Builder::default()
+        .plugin(updates::plugin())
+        .manage(updates::Updates::default())
         .manage(Session::default())
         .manage(TraySettings::new((true, false)))
         .setup(|app| {
@@ -269,8 +272,17 @@ fn main() {
             tray,
             stop,
             status,
+            updates::check_update,
+            updates::download_update,
+            updates::install_update,
+            updates::update_on_exit,
             export::export_preset
         ])
-        .run(tauri::generate_context!())
-        .expect("Unable to start ncvqRPC");
+        .build(tauri::generate_context!())
+        .expect("Unable to start ncvqRPC")
+        .run(|app, event| {
+            if let tauri::RunEvent::ExitRequested { .. } = event {
+                updates::on_exit(app);
+            }
+        });
 }

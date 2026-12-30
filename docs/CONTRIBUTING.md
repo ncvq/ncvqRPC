@@ -33,3 +33,12 @@ Run `npm test` for preset migration, validation, timers, export preservation and
 For live verification, check custom names, both images and tooltips, party size and timers in Discord. Check buttons from another account. Restart Discord with a draft edit pending and verify that the previous published activity returns. Check Stop, tray restore and startup separately on the target desktop.
 
 See [Discord's Rich Presence guide](https://docs.discord.com/developers/discord-social-sdk/development-guides/setting-rich-presence).
+
+## Stable updates
+
+1. Review the release commit on `main`. Match the stable version in package.json, both lockfiles, Cargo.toml and tauri.conf.json. Use a new version for each release.
+2. In GitHub Actions, open **Desktop → Run workflow** on `main`, select **Sign packages and create a stable release draft** and enter the short changelog. Regular builds and pull requests run without the signing secret.
+3. After both builds pass, the job signs the final four installers, verifies them with the app's public key and creates a draft containing installers, signatures, `SHA256SUMS` and `latest.json`. Check the draft against the workflow commit. Add the Arch archive and third-party notices, then refresh the checksum file to cover any additions. If Windows publisher signing is enabled later, it must finish before updater signing.
+4. Review the release notes and Windows publisher status. Publish as the latest stable release. Keep prereleases out of the stable feed. Confirm that [latest.json](https://github.com/ncvq/ncvqRPC/releases/latest/download/latest.json) resolves and test with an older updater-enabled installation. Leave published installer bytes unchanged.
+
+The `updater-release` environment restricts `TAURI_SIGNING_PRIVATE_KEY` to deployments from the main branch. Keep a separate encrypted backup of the private key outside GitHub. Never put it in a frontend variable, build artifact or repository. Losing the key prevents existing installations from accepting new signatures. A planned key change requires a transition release signed by the old key.

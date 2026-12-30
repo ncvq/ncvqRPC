@@ -1283,3 +1283,9 @@ dialog::backdrop {
   max-width: 100%;
   display: block;
 }
+.updateNotes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 12rem;
+  overflow: auto;
+}
