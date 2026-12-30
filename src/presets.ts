@@ -184,3 +184,24 @@ export function validate(d: Draft, since: number) {
     errors.timer = "Choose a duration up to one year.";
   return errors;
 }
+
+export type Detection = Pick<
+  Draft,
+  "name" | "kind" | "details" | "state" | "large"
+> & {
+  since: number;
+};
+export function detectedDraft(
+  hit: Detection,
+  appId: string,
+  buttons: string[][],
+) {
+  const { since, ...fields } = hit;
+  return {
+    ...initial,
+    ...fields,
+    appId,
+    buttons,
+    timer: since ? "continue" : "off",
+  };
+}

@@ -4,6 +4,8 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import {
   initial,
   readPreset,
+  detectedDraft,
+  type Detection,
   types,
   uniqueTitle,
   clock,
@@ -85,6 +87,8 @@ function App() {
   const [d, set] = useState(base),
     [past, back] = useState<Draft[]>([]),
     [future, forward] = useState<Draft[]>([]);
+  const [automatic, setAutomatic] = useState<{ data: Draft; since: number }>();
+  const [detectionError, setDetectionError] = useState("");
   const [published, publish] = useState<Draft | null>(null),
     [liveTitle, live] = useState("");
   const [since, start] = useState(() =>
@@ -226,6 +230,7 @@ function App() {
     title = selected,
     anchor = since,
     quiet = false,
+    detected = false,
   ) {
     if (pending.current) return;
     if (action === "apply") {
@@ -262,6 +267,7 @@ function App() {
     }
     if (
       action === "stop" &&
+      !quiet &&
       s.confirm &&
       !confirm("Stop the current presence?")
     )
@@ -271,6 +277,12 @@ function App() {
     try {
       if (action === "apply") {
         await invoke("apply", { id: data.appId, draft: payload(data, anchor) });
+        if (detected) {
+          setAutomatic({ data, since: anchor });
+          setDetectionError("");
+          return;
+        }
+        setAutomatic(undefined);
         publish(data);
         live(title);
         setLiveAnchor(anchor);
@@ -288,7 +300,12 @@ function App() {
         storage.appId = data.appId;
         if (!quiet) notify("Your presence is ready.");
       } else if (action === "stop") {
-        if (connected) await invoke("stop");
+        await invoke("stop");
+        if (automatic) {
+          setAutomatic(undefined);
+          if (!quiet) prefs({ detect: false });
+          return;
+        }
         publish(null);
         live("");
         storage.removeItem("published");
@@ -306,6 +323,7 @@ function App() {
           );
       }
     } catch (e) {
+      if (detected) setDetectionError(String(e));
       if (!quiet) {
         technical(String(e));
         notify(
@@ -331,9 +349,11 @@ function App() {
   }, []);
   useEffect(() => {
     if (!native) return;
+    let cancelled = false;
     const interval = setInterval(async () => {
       if (pending.current) return;
       const result = await invoke<[boolean, boolean]>("status");
+      if (cancelled || pending.current) return;
       status(result);
       if (!result[0] && s.reconnect) {
         if (published && !validate(published, liveAnchor).timer)
@@ -342,8 +362,67 @@ function App() {
           rpc("retry", { ...d, appId: s.appId }, "", since, true);
       }
     }, 5000);
-    return () => clearInterval(interval);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
   }, [published, s.reconnect, s.appId, liveTitle, liveAnchor]);
+  useEffect(() => {
+    if (!native || published || (!s.detect && !automatic)) return;
+    let cancelled = false;
+    let scanning = false;
+    async function checkApps() {
+      if (scanning || pending.current) return;
+      scanning = true;
+      try {
+        const hit = s.detect
+          ? await invoke<Detection | null>("detect", { extra: s.extraApps })
+          : null;
+        if (cancelled || pending.current) return;
+        if (!hit) {
+          if (automatic) await rpc("stop", undefined, "", 0, true, true);
+          else setDetectionError("");
+          return;
+        }
+        if (!connected && !s.reconnect) return;
+        const data = detectedDraft(hit, s.appId, s.globalButtons);
+        const error = Object.values(validate(data, hit.since))[0];
+        if (error) {
+          setDetectionError(error);
+          return;
+        }
+        if (
+          active &&
+          automatic?.since === hit.since &&
+          json(automatic.data) === json(data)
+        ) {
+          setDetectionError("");
+          return;
+        }
+        await rpc("apply", data, "", hit.since, true, true);
+      } catch (e) {
+        if (!cancelled) setDetectionError(String(e));
+      } finally {
+        scanning = false;
+      }
+    }
+    checkApps();
+    const interval = setInterval(checkApps, 5000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [
+    s.detect,
+    s.extraApps,
+    s.globalButtons,
+    s.appId,
+    s.reconnect,
+    published,
+    automatic,
+    active,
+    connected,
+  ]);
   const firstTray = useRef(true);
   useEffect(() => {
     if (native)
@@ -536,6 +615,7 @@ function App() {
             return;
           const restored = settings(value.settings);
           restored.auto = false;
+          restored.detect = false;
           restored.applyOnLoad = false;
           restored.startHidden = false;
           const batch: Record<string, unknown> = {
@@ -853,7 +933,15 @@ function App() {
         </button>
         <div className="status">
           <i className={active ? "green" : ""} />
-          {active ? "Presence active" : "Presence inactive"}
+          <span className="activityName" title={automatic?.data.name}>
+            {active
+              ? automatic
+                ? "Auto · " + automatic.data.name
+                : "Presence active"
+              : s.detect && !published
+                ? "Auto · Waiting"
+                : "Presence inactive"}
+          </span>
         </div>
         <div className="divider" />
         <Icon
@@ -1110,6 +1198,27 @@ function App() {
             clean={clean}
             toggle={() => hide(!clean)}
           />
+          {detectionError && !published && (s.detect || automatic) && (
+            <small role="alert">Automatic presence · {detectionError}</small>
+          )}
+          {active && automatic && (
+            <button
+              onClick={() => {
+                if (!protect()) return;
+                select("");
+                set(automatic.data);
+                start(automatic.since);
+                back([]);
+                forward([]);
+                resetFlag(false);
+                if (library) view("My presets");
+              }}
+            >
+              <span className="activityName">
+                Edit copy · {automatic.data.details || automatic.data.name}
+              </span>
+            </button>
+          )}
           {active && published && (
             <small>
               On Discord · {types[published.kind]} {published.name}
@@ -1152,7 +1261,7 @@ function App() {
           Save preset
         </button>
         <button
-          disabled={(!active && !published) || !!busy}
+          disabled={(!active && !published && !automatic) || !!busy}
           onClick={actions["Stop presence"]}
         >
           <I n="stop" />

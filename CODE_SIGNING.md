@@ -1,6 +1,6 @@
 # Code signing policy
 
-The Windows installers for [ncvqRPC v0.2.0](https://github.com/ncvq/ncvqRPC/releases/tag/v0.2.0) are unsigned. The project has applied to [SignPath Foundation](https://signpath.org/) for Windows signing. No SignPath certificate has been issued to the project. Check each release for its signing status.
+The Windows installers for ncvqRPC v0.2.0 and v0.3.0 are unsigned. The project has applied to [SignPath Foundation](https://signpath.org/) for Windows signing. No SignPath certificate has been issued to the project. Check each release for its signing status.
 
 ## Responsibilities
 
@@ -18,7 +18,7 @@ The Windows installers for [ncvqRPC v0.2.0](https://github.com/ncvq/ncvqRPC/rele
 Download the installer and `SHA256SUMS` from the [same release](https://github.com/ncvq/ncvqRPC/releases). In PowerShell, substitute the filename you downloaded.
 
 ```powershell
-$file = ".\ncvqRPC_0.2.0_x64-setup.exe"
+$file = ".\ncvqRPC_0.3.0_x64-setup.exe"
 Get-FileHash -Algorithm SHA256 -LiteralPath $file
 Get-AuthenticodeSignature -LiteralPath $file | Format-List Status, SignerCertificate
 ```

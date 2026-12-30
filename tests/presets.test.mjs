@@ -97,3 +97,33 @@ test("updates reuse absolute timer boundaries", () => {
   assert.equal(payload(range, now).endSeconds, now + 60);
   assert.equal(payload(range, now).seconds, now - 60);
 });
+
+import { detectedDraft } from "../src/presets.ts";
+test("automatic activities use global links, the process start and no sample text", () => {
+  const since = clock() - 120;
+  const buttons = [
+    ["GitHub", "https://github.com/ncvq"],
+    ["", ""],
+  ];
+  const hit = {
+    name: "Game",
+    kind: 0,
+    large: "",
+    details: "",
+    state: "",
+    since,
+  };
+  const draft = detectedDraft(hit, "1587754902665297922", buttons);
+  assert.deepEqual(validate(draft, since), {});
+  assert.equal(payload(draft, since).seconds, since);
+  assert.deepEqual(draft.buttons, buttons);
+  assert.equal(draft.details, "");
+  const music = detectedDraft(
+    { ...hit, since: 0, kind: 2, details: "Track" },
+    draft.appId,
+    buttons,
+  );
+  assert.equal(payload(music, 0).timer, "off");
+  assert.equal(music.details, "Track");
+  assert.deepEqual(validate(music, 0), {});
+});

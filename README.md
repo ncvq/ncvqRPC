@@ -21,7 +21,7 @@ The default build includes a shared public application ID. You can use it withou
 
 ## Code signing policy
 
-The v0.2.0 Windows installers are unsigned. See the [Code signing policy](CODE_SIGNING.md) for release checks, signing responsibilities and how to compare your download with `SHA256SUMS`.
+The v0.3.0 Windows installers are unsigned. See the [Code signing policy](CODE_SIGNING.md) for release checks, signing responsibilities and how to compare your download with `SHA256SUMS`.
 
 ## Workflow
 
@@ -32,6 +32,16 @@ The v0.2.0 Windows installers are unsigned. See the [Code signing policy](CODE_S
 - **Save preset** stores the draft locally. **Apply presence** updates Discord. Reapplying unrelated edits keeps the running timer. **Reset timer** takes effect on the next Apply. **Stop** clears the activity. Reconnection uses the last acknowledged presence. Applying on selection and on startup are opt-in.
 - Ctrl K opens commands. Ctrl N starts fresh, Ctrl S saves, Ctrl Shift S saves a copy, Ctrl Enter applies, Ctrl D duplicates, Ctrl O imports and Ctrl E exports. Ctrl B toggles the sidebar and Ctrl comma opens Settings. Undo and redo use Ctrl Z and Ctrl Shift Z. Text inputs keep native editing shortcuts.
 - Launch on startup uses the current user’s Run key on Windows and XDG autostart on Linux. Enable it after installing or moving the executable to its permanent location. Closing the window keeps Discord Rich Presence running by default. Use **Show ncvqRPC** in the tray to reopen the editor or **Quit** to exit. If your desktop lacks a tray, disable **Keep running in the tray when closed** in Settings → General.
+
+## Automatic presence
+
+In **Settings → Automatic presence**, enter up to two global button labels and HTTPS links, then enable **Share detected activity on Discord**. Use **Save apps and buttons** for later edits. This publishes a separate ncvqRPC activity. Games can still publish their own activity, so Discord may show both.
+
+Every five seconds the desktop app checks your user’s running processes locally. It shares the most recently started recognized app with its elapsed time and your buttons. Examples include VS Code, Blender, Roblox, Counter-Strike 2 and games detected by their Steam installation folder. Some known games include artwork. Add unrecognized executable names separated by commas, such as `Krita, MyGame.exe`. Choose names you are comfortable sharing. Background processes can keep an activity running.
+
+On Linux, if Spotify and `/usr/bin/playerctl` are available, a playing track takes priority and can share its title, artist and cover. Pausing playback returns to basic detection when Spotify reports the pause.
+
+**Edit copy** loads a snapshot into the editor. A manually applied presence takes priority until you press **Stop**, which resumes detection. Stopping an automatic presence disables detection. When all recognized apps close, ncvqRPC clears its automatic presence and waits for the next app.
 
 ## Data and privacy
 

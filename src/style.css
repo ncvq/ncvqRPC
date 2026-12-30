@@ -1276,3 +1276,10 @@ dialog::backdrop {
 .previewLink input {
   padding-inline: 13px;
 }
+.activityName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  display: block;
+}

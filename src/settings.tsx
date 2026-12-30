@@ -1,7 +1,7 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { isTauri, invoke } from "@tauri-apps/api/core";
 import { Face, Modal, link } from "./ui";
-import { validId } from "./presets";
+import { validId, validate, initial, clock } from "./presets";
 export const appearance = {
   theme: "Light",
   accent: "",
@@ -19,6 +19,9 @@ export const defaults = {
   hidden: false,
   preview: "dark",
   auto: false,
+  detect: false,
+  extraApps: "",
+  globalButtons: initial.buttons,
   restore: true,
   autosave: true,
   reconnect: true,
@@ -44,6 +47,17 @@ export function settings(input: unknown) {
       )
         Object.assign(out, { [k]: v });
     }
+  if (
+    !Array.isArray(out.globalButtons) ||
+    out.globalButtons.length !== 2 ||
+    !out.globalButtons.every(
+      (pair) =>
+        Array.isArray(pair) &&
+        pair.length === 2 &&
+        pair.every((value) => typeof value === "string"),
+    )
+  )
+    out.globalButtons = initial.buttons;
   const bounds = {
     scale: [80, 125],
     radius: [0, 18],
@@ -79,6 +93,16 @@ export function Settings(p: Props) {
     [start, toggle] = useState(false),
     [msg, report] = useState("");
   const { prefs: s, set } = p;
+  const [buttons, editButtons] = useState(s.globalButtons);
+  const [extra, editExtra] = useState(s.extraApps);
+  const error = Object.values(
+    validate({ ...initial, appId: s.appId, buttons }, clock()),
+  )[0];
+  const changed = buttons !== s.globalButtons || extra !== s.extraApps;
+  useEffect(() => {
+    editButtons(s.globalButtons);
+    editExtra(s.extraApps);
+  }, [s.globalButtons, s.extraApps]);
   useEffect(() => {
     if (isTauri())
       invoke<boolean>("startup")
@@ -170,6 +194,75 @@ export function Settings(p: Props) {
       {check("motion", "Animations")}
       {check("expressions", "Mascot expressions")}
       <button onClick={() => set(appearance)}>Reset appearance</button>
+      {isTauri() &&
+        "automatic presence global buttons games apps".includes(
+          query.trim().toLowerCase(),
+        ) && (
+          <>
+            <h3>Automatic presence</h3>
+            <label className="row setting">
+              Share detected activity on Discord
+              <span />
+              <input
+                type="checkbox"
+                checked={s.detect}
+                disabled={!s.detect && !!error}
+                onChange={(e) =>
+                  set(
+                    e.target.checked
+                      ? {
+                          detect: true,
+                          extraApps: extra,
+                          globalButtons: buttons,
+                        }
+                      : { detect: false },
+                  )
+                }
+              />
+            </label>
+            <small>
+              Shares Spotify playback when supported, otherwise the newest
+              recognized game or app and its running time. Manual presences take
+              priority. Stop an automatic presence to turn detection off.
+            </small>
+            <label>
+              Extra executable names, separated by commas
+              <input
+                aria-label="Extra executable names"
+                placeholder="Krita, MyGame.exe"
+                maxLength={512}
+                value={extra}
+                onChange={(e) => editExtra(e.target.value)}
+              />
+            </label>
+            <strong>Global buttons</strong>
+            {buttons.map((pair, i) => (
+              <div className="row" key={i}>
+                {pair.map((value, j) => (
+                  <input
+                    key={j}
+                    aria-label={`Global button ${i + 1} ${j ? "URL" : "label"}`}
+                    placeholder={j ? "https://…" : "Button label"}
+                    maxLength={j ? 512 : 32}
+                    value={value}
+                    onChange={(e) => {
+                      const next = buttons.map((row) => [...row]);
+                      next[i][j] = e.target.value;
+                      editButtons(next);
+                    }}
+                  />
+                ))}
+              </div>
+            ))}
+            {error && <small role="alert">{error}</small>}
+            <button
+              disabled={!changed || !!error}
+              onClick={() => set({ globalButtons: buttons, extraApps: extra })}
+            >
+              Save apps and buttons
+            </button>
+          </>
+        )}
       <h3>General</h3>
       {isTauri() && (
         <>
@@ -261,7 +354,7 @@ export function Settings(p: Props) {
       <h3>About</h3>
       <div className="row">
         <Face />
-        ncvqRPC · v0.2.0
+        ncvqRPC · v0.3.0
       </div>
       <small>
         Built with Tauri and React. Updates are installed manually from a new

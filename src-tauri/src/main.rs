@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod activity;
+mod detect;
 mod export;
 mod rpc;
 use std::{
@@ -43,7 +44,7 @@ async fn apply(
 #[tauri::command]
 async fn stop(session: State<'_, Session>) -> Result<(), String> {
     let mut guard = session.lock().await;
-    if let Some(client) = guard.as_mut() {
+    if let Some(client) = guard.as_mut().filter(|c| c.connected()) {
         client.set(serde_json::Value::Null).await?;
     }
     Ok(())
@@ -260,6 +261,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             apply,
+            detect::detect,
             connect,
             open_external,
             clear_cache,
