@@ -246,7 +246,7 @@ export function Settings(p: Props) {
           Open application data folder
         </button>
       )}
-      {isTauri() && (
+      {isTauri() && !navigator.userAgent.includes("Windows") && (
         <button onClick={p.clear}>Clear preview image cache</button>
       )}
       <button
@@ -261,7 +261,7 @@ export function Settings(p: Props) {
       <h3>About</h3>
       <div className="row">
         <Face />
-        ncvqRPC · v0.1.0
+        ncvqRPC · v0.2.0
       </div>
       <small>
         Built with Tauri and React. Updates are installed manually from a new

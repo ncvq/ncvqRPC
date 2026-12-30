@@ -1,14 +1,21 @@
 # ncvqRPC
 
-A Linux Rich Presence editor built with Tauri 2, Rust and React. It uses the local Discord desktop socket. No account login, user token or image hosting service is required by the editor.
+A Discord Rich Presence editor for Windows and Linux built with Tauri 2, Rust and React. It uses the local Discord desktop connection. No account login, user token or image hosting service is required by the editor.
 
 ![The Midnight preset in the ncvqRPC editor with its live Discord preview](docs/editor.png)
 
 ## Get started
 
-1. Download the Linux x86-64 archive from [Releases](https://github.com/ncvq/ncvqRPC/releases) or build from source. The prebuilt executable targets Arch Linux and needs GTK 3, WebKitGTK 4.1 and Ayatana AppIndicator.
-2. Extract the archive and run `./ncvqrpc` from the extracted directory.
-3. Open Discord desktop, edit a sample activity and select **Apply presence**. Closing the window keeps the app running. Choose **Quit** from the system tray to exit.
+Download the x86-64 package for your platform from [Releases](https://github.com/ncvq/ncvqRPC/releases).
+
+| Platform | Package | Installation |
+| --- | --- | --- |
+| Windows 10 or 11 | Setup EXE or MSI | Run one installer. The editor uses Microsoft Edge WebView2. |
+| Linux | AppImage | Make the file executable and launch it. Some distributions require FUSE 2. |
+| Ubuntu 24.04 | DEB | Install with `sudo apt install ./<downloaded-file>.deb` using the actual filename. |
+| Arch Linux | tar.gz | Extract and run `./ncvqrpc`. Requires GTK 3, WebKitGTK 4.1 and Ayatana AppIndicator. |
+
+Open Discord desktop, edit a sample activity and select **Apply presence**. Closing the window keeps the app running. Choose **Quit** from the system tray to exit.
 
 The default build includes a shared public application ID. You can use it without registering a Discord application.
 
@@ -22,7 +29,9 @@ npm start
 ```
 
 
-Use Node 22.18+ or 24+, Rust, the Tauri Linux build prerequisites, GTK 3, WebKitGTK and AppIndicator or Ayatana AppIndicator. Run `npm ci` once and `npm start` for development. For a standalone debug executable, run `npm run tauri -- build --debug --no-bundle` and open `src-tauri/target/debug/ncvqrpc`.
+Use Node 22.18+ or 24+, stable Rust and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your platform. Windows requires the MSVC toolchain and WebView2. Linux requires GTK 3, WebKitGTK 4.1 and AppIndicator or Ayatana AppIndicator.
+
+To package locally, run `npm run tauri -- build --bundles nsis,msi` on Windows or `npm run tauri -- build --bundles deb,appimage` on Linux. Find the installers under `src-tauri/target/release/bundle`.
 
 Optionally override the shared application ID with `VITE_DISCORD_APPLICATION_ID` in `.env.local` at build time or enter it in Settings. Advanced settings overrides the ID for one draft. Never enter a token or client secret.
 
@@ -34,7 +43,7 @@ Optionally override the shared application ID with `VITE_DISCORD_APPLICATION_ID`
 - Supply an accessible HTTPS URL or registered Discord asset key for publishing. Keys use a placeholder locally. HTTPS previews contact their hosts directly. Apply can explicitly omit local artwork and its tooltips while preserving the draft.
 - **Save preset** stores the draft locally. **Apply presence** updates Discord. Reapplying unrelated edits keeps the running timer. **Reset timer** takes effect on the next Apply. **Stop** clears the activity. Reconnection uses the last acknowledged presence. Applying on selection and on startup are opt-in.
 - Ctrl K opens commands. Ctrl N starts fresh, Ctrl S saves, Ctrl Shift S saves a copy, Ctrl Enter applies, Ctrl D duplicates, Ctrl O imports and Ctrl E exports. Ctrl B toggles the sidebar and Ctrl comma opens Settings. Undo and redo use Ctrl Z and Ctrl Shift Z. Text inputs keep native editing shortcuts.
-- Linux startup uses an XDG autostart entry for the current executable. Enable it from a standalone build in a session that runs XDG autostart. Closing the window keeps Discord Rich Presence running by default. Use **Show ncvqRPC** in the tray to reopen the editor or **Quit** to exit. If your desktop lacks a tray, disable **Keep running in the tray when closed** in Settings → General.
+- Launch on startup uses the current user’s Run key on Windows and XDG autostart on Linux. Enable it after installing or moving the executable to its permanent location. Closing the window keeps Discord Rich Presence running by default. Use **Show ncvqRPC** in the tray to reopen the editor or **Quit** to exit. If your desktop lacks a tray, disable **Keep running in the tray when closed** in Settings → General.
 
 ## Data and privacy
 
