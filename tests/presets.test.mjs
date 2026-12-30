@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initial, readPreset, uniqueTitle } from "./src/presets.ts";
+import { initial, readPreset, uniqueTitle } from "../src/presets.ts";
 
 test("JSON round trip preserves fields and gives a collision a fresh name", () => {
   const p = {
@@ -38,7 +38,7 @@ test("malformed input cannot replace a draft", () => {
   }
 });
 
-import { clock, payload, validate, source, https } from "./src/presets.ts";
+import { clock, payload, validate, source, https } from "../src/presets.ts";
 test("old preset fields migrate, unsafe sources and embedded credentials are rejected", () => {
   const { appId, partyId, end, ...old } = initial;
   assert.deepEqual(

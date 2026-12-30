@@ -1,6 +1,6 @@
 # Security
 
-Use [GitHub private vulnerability reporting](https://github.com/ncvq/ncvqRPC/security/advisories/new) for suspected vulnerabilities. Include the affected version, Linux environment, impact and a minimal reproduction using sample data.
+Use [GitHub private vulnerability reporting](https://github.com/ncvq/ncvqRPC/security/advisories/new) for suspected vulnerabilities. Include the affected version, operating system, impact and a minimal reproduction using sample data.
 
 The shared Discord application ID is intentionally public. The editor does not need a Discord password, bot token, client secret or user token. Never put credentials into a Vite environment variable. Values included in the frontend can be extracted from a build.
 

@@ -19,21 +19,9 @@ Open Discord desktop, edit a sample activity and select **Apply presence**. Clos
 
 The default build includes a shared public application ID. You can use it without registering a Discord application.
 
-## Build from source
+## Code signing policy
 
-```sh
-git clone https://github.com/ncvq/ncvqRPC.git
-cd ncvqRPC
-npm ci
-npm start
-```
-
-
-Use Node 22.18+ or 24+, stable Rust and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your platform. Windows requires the MSVC toolchain and WebView2. Linux requires GTK 3, WebKitGTK 4.1 and AppIndicator or Ayatana AppIndicator.
-
-To package locally, run `npm run tauri -- build --bundles nsis,msi` on Windows or `npm run tauri -- build --bundles deb,appimage` on Linux. Find the installers under `src-tauri/target/release/bundle`.
-
-Optionally override the shared application ID with `VITE_DISCORD_APPLICATION_ID` in `.env.local` at build time or enter it in Settings. Advanced settings overrides the ID for one draft. Never enter a token or client secret.
+The v0.2.0 Windows installers are unsigned. See the [Code signing policy](CODE_SIGNING.md) for release checks, signing responsibilities and how to compare your download with `SHA256SUMS`.
 
 ## Workflow
 
@@ -51,14 +39,20 @@ The WebView stores presets, preferences, image copies and draft recovery locally
 
 Import trusted JSON files only. Old single presets, preset arrays and backups are supported up to 32 MiB per file. Exports write new numbered files to Downloads and can include public application IDs, external URLs and embedded local images. Review them before sharing. Restore replaces local presets, assets, preferences and the draft after confirmation. Automatic publishing is disabled on restore.
 
-## Verification
+## Uninstall
 
-Run `npm test` for preset migration, validation, timers, export preservation and simulated Discord IPC. Run `npm run build` for TypeScript and Vite.
+Turn off **Launch on startup** in Settings if enabled. Back up any presets you want to keep, then choose **Quit** from the tray.
 
-For live verification, check custom names, both images and tooltips, party size and timers in Discord. Check buttons from another account. Restart Discord with a draft edit pending and verify that the previous published activity returns. Check Stop, tray restore and startup separately on the target desktop.
+- **Windows** — Open **Settings → Apps**, find ncvqRPC in Installed apps or Apps & features and select **Uninstall**.
+- **Debian or Ubuntu** — Remove the installed package with `sudo apt remove ncvq-rpc`.
+- **AppImage or extracted archive** — Remove the AppImage or the extracted application files.
 
-See [Discord's Rich Presence guide](https://docs.discord.com/developers/discord-social-sdk/development-guides/setting-rich-presence).
+Local settings, caches and exported files may remain. See the [privacy policy](PRIVACY.md) for storage and removal details.
+
+## Build from source
+
+See the [developer guide](docs/CONTRIBUTING.md#build-from-source) for prerequisites, local builds, packaging and [verification](docs/CONTRIBUTING.md#verification).
 
 ## Project
 
-[MIT license](LICENSE) · [Contributing](CONTRIBUTING.md) · [Report a vulnerability](SECURITY.md)
+[MIT license](LICENSE) · [Contributing](docs/CONTRIBUTING.md) · [Privacy policy](PRIVACY.md) · [Report a vulnerability](docs/SECURITY.md)

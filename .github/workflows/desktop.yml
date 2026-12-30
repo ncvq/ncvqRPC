@@ -36,7 +36,7 @@ jobs:
       - run: rustup default stable
       - run: npm ci
       - run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
-      - run: node --test presets.test.mjs
+      - run: node --test tests/presets.test.mjs
       - run: npm run tauri -- build --bundles ${{ matrix.bundles }} -- --locked
         env:
           NO_STRIP: 'true'
@@ -44,7 +44,7 @@ jobs:
       - run: cargo test --locked --release --manifest-path src-tauri/Cargo.toml --features tauri/custom-protocol
       - name: Test packaged Windows RPC connection
         if: runner.os == 'Windows'
-        run: node .github/windows-smoke.mjs
+        run: node tests/windows-smoke.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ncvqRPC-${{ runner.os }}-x64

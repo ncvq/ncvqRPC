@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "tauri": "tauri",
     "start": "tauri dev",
-    "test": "node --test presets.test.mjs && cargo test --manifest-path src-tauri/Cargo.toml"
+    "test": "node --test tests/presets.test.mjs && cargo test --manifest-path src-tauri/Cargo.toml"
   },
   "license": "MIT",
   "dependencies": {
