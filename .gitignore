@@ -1,0 +1,40 @@
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+.envrc
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.token
+secrets/
+
+# Local development and build outputs
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+*.log
+.vscode/
+.idea/
+.DS_Store
+AGENTS.md
+.agents/
+.codex/
+
+# Personal exports, artwork and backups
+ncvqRPC-*.json
+presets/
+assets/
+backups/
+private/
+screenshots/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+!src-tauri/icons/icon.png
+!docs/editor.png

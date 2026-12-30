@@ -1,0 +1,27 @@
+{
+  "productName": "ncvqRPC",
+  "version": "0.1.0",
+  "identifier": "dev.ncvq.rpc",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "ncvqRPC",
+        "dragDropEnabled": false,
+        "width": 1340,
+        "height": 860,
+        "minWidth": 780,
+        "minHeight": 560
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'"
+    }
+  },
+  "bundle": { "active": false }
+}
